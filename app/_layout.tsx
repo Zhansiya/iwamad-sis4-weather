@@ -1,26 +1,65 @@
 
 import { Stack } from 'expo-router';
-import { useTheme } from '../src/theme';
+import { Pressable, Text } from 'react-native';
+import {
+    ThemeProvider,
+    useTheme,
+    useToggleTheme,
+} from '../src/theme';
+
+function Navigation() {
+    const theme = useTheme();
+    const toggleTheme = useToggleTheme();
+
+    return (
+        <Stack
+            screenOptions={{
+                headerStyle: {
+                    backgroundColor: theme.colors.background,
+                },
+                headerTintColor: theme.colors.text,
+                contentStyle: {
+                    backgroundColor: theme.colors.background,
+                },
+                headerRight: () => (
+                    <Pressable
+                        onPress={toggleTheme}
+                        accessibilityRole="button"
+                        accessibilityLabel="Switch color theme"
+                        style={{
+                            padding: 8,
+                            marginRight: 8,
+                            borderRadius: 10,
+                            backgroundColor: theme.colors.card,
+                        }}
+                    >
+                        <Text style={{ fontSize: 22 }}>
+                            {theme.dark ? '☀️' : '🌙'}
+                        </Text>
+                    </Pressable>
+                ),
+            }}
+        >
+            <Stack.Screen
+                name="index"
+                options={{ title: 'Weather App' }}
+            />
+            <Stack.Screen
+                name="weather/[city]"
+                options={{ title: 'Weather Details' }}
+            />
+            <Stack.Screen
+                name="+not-found"
+                options={{ title: 'Page not found' }}
+            />
+        </Stack>
+    );
+}
 
 export default function RootLayout() {
-  const theme = useTheme();
-
-  return (
-    <Stack
-      screenOptions={{
-        headerStyle: {
-          backgroundColor: theme.colors.background,
-        },
-        headerTintColor: theme.colors.text,
-        contentStyle: {
-          backgroundColor: theme.colors.background,
-        },
-      }}
-    >
-      <Stack.Screen
-        name="index"
-        options={{ title: 'Weather App' }}
-      />
-    </Stack>
-  );
+    return (
+        <ThemeProvider>
+            <Navigation />
+        </ThemeProvider>
+    );
 }

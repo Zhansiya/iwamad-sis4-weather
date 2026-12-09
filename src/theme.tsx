@@ -1,4 +1,10 @@
 import { Platform, useColorScheme } from 'react-native';
+import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+} from 'react';
 
 export type Theme = {
   dark: boolean;
@@ -69,7 +75,48 @@ export const darkTheme: Theme = {
 };
 
 
-export function useTheme(): Theme {
+
+type ThemeContextType = {
+  theme: Theme;
+  toggleTheme: () => void;
+};
+
+const ThemeContext = createContext<ThemeContextType>({
+  theme: lightTheme,
+  toggleTheme: () => {},
+});
+
+export function ThemeProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const scheme = useColorScheme();
-  return scheme === 'dark' ? darkTheme : lightTheme;
+
+  const [isDark, setIsDark] = useState<boolean | null>(null);
+
+  const dark = isDark ?? (scheme === 'dark');
+
+  const toggleTheme = () => {
+    setIsDark(!dark);
+  };
+
+  return (
+    <ThemeContext.Provider
+      value={{
+        theme: dark ? darkTheme : lightTheme,
+        toggleTheme,
+      }}
+    >
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useTheme(): Theme {
+  return useContext(ThemeContext).theme;
+}
+
+export function useToggleTheme() {
+  return useContext(ThemeContext).toggleTheme;
 }
