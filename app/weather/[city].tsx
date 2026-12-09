@@ -8,31 +8,51 @@ import {
     Pressable,
 } from 'react-native';
 import { useTheme } from '../../src/theme';
+import { useCityWeather } from '../../src/api/useWeather';
+import { describeWeather } from '../../src/lib/describeWeather';
+
+function getWeatherIcon(description: string): string {
+    switch (description) {
+        case 'Clear':
+            return '☀️';
+        case 'Partly cloudy':
+            return '🌤️';
+        case 'Cloudy':
+            return '☁️';
+        case 'Fog':
+            return '🌫️';
+        case 'Drizzle':
+            return '🌦️';
+        case 'Rain':
+            return '🌧️';
+        case 'Snow':
+            return '❄️';
+        case 'Thunderstorm':
+            return '⛈️';
+        default:
+            return '🌡️';
+    }
+}
 
 export default function WeatherScreen() {
     const { city } = useLocalSearchParams<{ city: string }>();
     const theme = useTheme();
-    const isLoading: boolean = false;
-    const isError: boolean = false;
-    // Temporary sample data until Part A is integrated.
-    const weather = {
-        temperature: 12,
-        humidity: 65,
-        description: 'Partly cloudy',
-    };
 
+    const {
+        data,
+        isLoading,
+        isError,
+        error,
+        refetch,
+    } = useCityWeather(city);
 
     if (isLoading) {
         return (
             <View
                 style={[
                     styles.container,
-                    {
-                        backgroundColor: theme.colors.background,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        gap: 16,
-                    },
+                    styles.centered,
+                    { backgroundColor: theme.colors.background },
                 ]}
             >
                 <ActivityIndicator
@@ -44,6 +64,7 @@ export default function WeatherScreen() {
                     style={{
                         color: theme.colors.textMuted,
                         fontSize: theme.fontSizes.body,
+                        fontFamily: theme.fontFamily,
                     }}
                 >
                     Loading weather data...
@@ -52,17 +73,13 @@ export default function WeatherScreen() {
         );
     }
 
-    if (isError) {
+    if (isError || !data) {
         return (
             <View
                 style={[
                     styles.container,
-                    {
-                        backgroundColor: theme.colors.background,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        gap: 16,
-                    },
+                    styles.centered,
+                    { backgroundColor: theme.colors.background },
                 ]}
             >
                 <Text style={{ fontSize: 56 }}>⚠️</Text>
@@ -72,6 +89,7 @@ export default function WeatherScreen() {
                         color: theme.colors.error,
                         fontSize: theme.fontSizes.title,
                         fontWeight: 'bold',
+                        textAlign: 'center',
                     }}
                 >
                     Unable to load weather
@@ -84,12 +102,35 @@ export default function WeatherScreen() {
                         textAlign: 'center',
                     }}
                 >
-                    Please check the city name or your internet connection.
+                    {error?.message === 'City not found'
+                        ? 'City not found. Please check the city name.'
+                        : 'Please check your internet connection and try again.'}
                 </Text>
+
+                <Pressable
+                    onPress={() => refetch()}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry weather request"
+                    style={[
+                        styles.retryButton,
+                        { backgroundColor: theme.colors.primary },
+                    ]}
+                >
+                    <Text
+                        style={{
+                            color: theme.colors.onPrimary,
+                            fontSize: theme.fontSizes.body,
+                            fontWeight: 'bold',
+                        }}
+                    >
+                        Retry
+                    </Text>
+                </Pressable>
             </View>
         );
     }
 
+    const description = describeWeather(data.weatherCode);
 
     return (
         <View
@@ -115,10 +156,12 @@ export default function WeatherScreen() {
                         fontWeight: 'bold',
                     }}
                 >
-                    {city}
+                    {data.city.name}
                 </Text>
 
-                <Text style={styles.weatherIcon}>🌤️</Text>
+                <Text style={styles.weatherIcon}>
+                    {getWeatherIcon(description)}
+                </Text>
 
                 <Text
                     style={{
@@ -128,7 +171,7 @@ export default function WeatherScreen() {
                         fontWeight: 'bold',
                     }}
                 >
-                    {weather.temperature}°C
+                    {data.temperature}°C
                 </Text>
 
                 <Text
@@ -138,7 +181,7 @@ export default function WeatherScreen() {
                         fontFamily: theme.fontFamily,
                     }}
                 >
-                    {weather.description}
+                    {description}
                 </Text>
 
                 <View
@@ -165,7 +208,7 @@ export default function WeatherScreen() {
                             fontWeight: 'bold',
                         }}
                     >
-                        {weather.humidity}%
+                        {data.humidity}%
                     </Text>
                 </View>
             </View>
@@ -178,7 +221,7 @@ export default function WeatherScreen() {
                     marginTop: 16,
                 }}
             >
-                Preview — sample weather data
+                Weather data provided by Open-Meteo
             </Text>
         </View>
     );
@@ -188,6 +231,11 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 20,
+    },
+    centered: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 16,
     },
     card: {
         width: '100%',
@@ -213,5 +261,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+    },
+    retryButton: {
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        borderRadius: 10,
     },
 });

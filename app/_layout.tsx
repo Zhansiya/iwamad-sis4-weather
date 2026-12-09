@@ -2,10 +2,16 @@
 import { Stack } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 import {
+    QueryClient,
+    QueryClientProvider,
+} from '@tanstack/react-query';
+import {
     ThemeProvider,
     useTheme,
     useToggleTheme,
 } from '../src/theme';
+
+const queryClient = new QueryClient();
 
 function Navigation() {
     const theme = useTheme();
@@ -58,8 +64,10 @@ function Navigation() {
 
 export default function RootLayout() {
     return (
-        <ThemeProvider>
-            <Navigation />
-        </ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+            <ThemeProvider>
+                <Navigation />
+            </ThemeProvider>
+        </QueryClientProvider>
     );
 }
