@@ -52,7 +52,10 @@ function Navigation() {
             />
             <Stack.Screen
                 name="weather/[city]"
-                options={{ title: 'Weather Details' }}
+                options={({ route }) => ({
+                    title: (route.params as { city?: string })?.city
+                        || 'Weather Details',
+                })}
             />
             <Stack.Screen
                 name="+not-found"

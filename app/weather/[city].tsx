@@ -1,4 +1,3 @@
-
 import { useLocalSearchParams } from 'expo-router';
 import {
     View,
@@ -6,6 +5,8 @@ import {
     StyleSheet,
     ActivityIndicator,
     Pressable,
+    RefreshControl,
+    ScrollView,
 } from 'react-native';
 import { useTheme } from '../../src/theme';
 import { useCityWeather } from '../../src/api/useWeather';
@@ -42,6 +43,7 @@ export default function WeatherScreen() {
         data,
         isLoading,
         isError,
+        isRefetching,
         error,
         refetch,
     } = useCityWeather(city);
@@ -67,7 +69,7 @@ export default function WeatherScreen() {
                         fontFamily: theme.fontFamily,
                     }}
                 >
-                    Loading weather data...
+                    Loading weather
                 </Text>
             </View>
         );
@@ -91,8 +93,9 @@ export default function WeatherScreen() {
                         fontWeight: 'bold',
                         textAlign: 'center',
                     }}
-                >
-                    Unable to load weather
+                >{error?.message === 'City not found'
+                    ? 'City not found'
+                    : 'Could not load the weather'}
                 </Text>
 
                 <Text
@@ -103,7 +106,7 @@ export default function WeatherScreen() {
                     }}
                 >
                     {error?.message === 'City not found'
-                        ? 'City not found. Please check the city name.'
+                        ? 'Please check the city name.'
                         : 'Please check your internet connection and try again.'}
                 </Text>
 
@@ -133,11 +136,26 @@ export default function WeatherScreen() {
     const description = describeWeather(data.weatherCode);
 
     return (
-        <View
-            style={[
-                styles.container,
-                { backgroundColor: theme.colors.background },
-            ]}
+        <ScrollView
+            style={{
+                flex: 1,
+                backgroundColor: theme.colors.background,
+            }}
+            contentContainerStyle={{
+                padding: 20,
+                flexGrow: 1,
+            }}
+            refreshControl={
+                <RefreshControl
+                    refreshing={isRefetching}
+                    onRefresh={() => {
+                        void refetch();
+                    }}
+                    tintColor={theme.colors.primary}
+                    colors={[theme.colors.primary]}
+                />
+            }
+
         >
             <View
                 style={[
@@ -223,7 +241,7 @@ export default function WeatherScreen() {
             >
                 Weather data provided by Open-Meteo
             </Text>
-        </View>
+        </ScrollView>
     );
 }
 
