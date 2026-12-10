@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-// import { RecentList } from '../src/components/RecentList'; // Part C
+import { RecentList } from '../src/components/RecentList';
 import { useTheme } from '../src/theme';
 
 export default function HomeScreen() {
@@ -90,7 +90,7 @@ export default function HomeScreen() {
         </Text>
       )}
 
-      {/* <RecentList /> */}
+      <RecentList />
     </View>
   );
 }

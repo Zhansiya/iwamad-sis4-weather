@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import {
     View,
     Text,
@@ -11,6 +12,7 @@ import {
 import { useTheme } from '../../src/theme';
 import { useCityWeather } from '../../src/api/useWeather';
 import { describeWeather } from '../../src/lib/describeWeather';
+import { useRecentSearches } from '../../src/storage/RecentSearchesContext';
 
 function getWeatherIcon(description: string): string {
     switch (description) {
@@ -47,6 +49,12 @@ export default function WeatherScreen() {
         error,
         refetch,
     } = useCityWeather(city);
+
+    // only a city that was found is saved, under the name Open-Meteo gives it
+    const { add } = useRecentSearches();
+    useEffect(() => {
+        if (data) add(data.city.name);
+    }, [data]);
 
     if (isLoading) {
         return (
