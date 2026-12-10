@@ -1,5 +1,5 @@
 
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 import {
     QueryClient,
@@ -17,6 +17,7 @@ const queryClient = new QueryClient();
 function Navigation() {
     const theme = useTheme();
     const toggleTheme = useToggleTheme();
+    const router = useRouter();
 
     return (
         <Stack
@@ -56,6 +57,24 @@ function Navigation() {
                 options={({ route }) => ({
                     title: (route.params as { city?: string })?.city
                         || 'Weather Details',
+                    headerLeft: () => (
+                        <Pressable
+                            onPress={() => router.back()}
+                            accessibilityRole="button"
+                            accessibilityLabel="Go back"
+                            style={{
+                                padding: 8,
+                                marginRight: 8,
+                                borderRadius: 10,
+                                backgroundColor: theme.colors.card,
+                            }}
+                        >
+                            <Text style={{ fontSize: 28 }}>
+                                {theme.dark ? '⬅️' : '⬅️'}
+                            </Text>
+                        
+                        </Pressable>
+                    )
                 })}
             />
             <Stack.Screen
