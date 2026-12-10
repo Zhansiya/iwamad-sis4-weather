@@ -10,6 +10,7 @@ import {
     useTheme,
     useToggleTheme,
 } from '../src/theme';
+import { RecentSearchesProvider } from '../src/storage/RecentSearchesContext';
 
 const queryClient = new QueryClient();
 
@@ -69,7 +70,9 @@ export default function RootLayout() {
     return (
         <QueryClientProvider client={queryClient}>
             <ThemeProvider>
-                <Navigation />
+                <RecentSearchesProvider>
+                    <Navigation />
+                </RecentSearchesProvider>
             </ThemeProvider>
         </QueryClientProvider>
     );
